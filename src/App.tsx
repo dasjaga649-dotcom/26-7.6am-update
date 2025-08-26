@@ -153,6 +153,11 @@ function App() {
     }
   ]);
   const [inputValue, setInputValue] = useState('');
+
+  // Update hasInputText state when inputValue changes
+  useEffect(() => {
+    setHasInputText(inputValue.trim().length > 0);
+  }, [inputValue]);
   const [isLoading, setIsLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState<'client' | 'chat'>('client');
   const [isSearching, setIsSearching] = useState(false);
@@ -642,7 +647,7 @@ Feel free to ask me anything about Hutech Solutions! You can also click on the s
       category: 'Technology'
     },
     {
-      icon: '����',
+      icon: '������',
       title: 'Contact',
       description: 'Give me your contact details.',
       category: 'Contact'
