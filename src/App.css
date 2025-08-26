@@ -1007,6 +1007,16 @@
           background: #6b7280;
         }
 
+        /* Voice mode styling for chat button - same colors as send button */
+        .chat-send-button.voice-mode {
+          background: #2563eb;
+          color: white;
+        }
+
+        .chat-send-button.voice-mode:hover:not(:disabled) {
+          background: #1d4ed8;
+        }
+
         .chat-menu-dropdown {
           position: absolute;
           bottom: 100%;
