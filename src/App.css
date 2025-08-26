@@ -1005,12 +1005,12 @@
 
         /* Voice mode styling for chat button - same colors as send button */
         .chat-send-button.voice-mode {
-          background: #2563eb;
-          color: white;
+          background: #2563eb !important;
+          color: white !important;
         }
 
         .chat-send-button.voice-mode:hover:not(:disabled) {
-          background: #1d4ed8;
+          background: #1d4ed8 !important;
         }
 
         /* Listening animation styles */
