@@ -378,7 +378,7 @@ We have extensive experience across various industry verticals:
 - Inventory management systems
 - Customer experience platforms
 
-**🏭 Manufacturing**
+**��� Manufacturing**
 - Supply chain optimization
 - IoT-enabled solutions
 - Quality management systems
@@ -918,7 +918,7 @@ Feel free to ask me anything about Hutech Solutions! You can also click on the s
                 />
                 <button
                   type="submit"
-                  className={`search-send-button ${!hasInputText ? 'voice-mode' : ''}`}
+                  className={`search-send-button ${!hasInputText ? 'voice-mode' : 'send-mode'}`}
                   disabled={(!inputValue.trim() && !isLoading) || isTransitioning}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5">
