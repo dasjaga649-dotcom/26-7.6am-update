@@ -879,9 +879,7 @@
           position: sticky;
           bottom: 0;
           z-index: 30;
-          background: rgba(255, 255, 255, 0.95);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
+          background: #ffffff;
           border-top: 1px solid rgba(229, 231, 235, 0.3);
           padding: 1rem 0;
           box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.05);
