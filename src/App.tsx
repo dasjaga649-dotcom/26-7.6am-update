@@ -1171,7 +1171,14 @@ Feel free to ask me anything about Hutech Solutions! You can also click on the s
                 disabled={(!hasInputText && !isLoading) || isTransitioning}
                 className={`chat-send-button ${!hasInputText ? 'voice-mode' : 'send-mode'} ${isLoading ? 'searching' : ''} ${isListening ? 'listening' : ''}`}
               >
-                {isLoading ? (
+                {isListening ? (
+                  // Listening animation
+                  <div className="listening-animation">
+                    <div className="listening-dot"></div>
+                    <div className="listening-dot"></div>
+                    <div className="listening-dot"></div>
+                  </div>
+                ) : isLoading ? (
                   <div className="searching-animation">
                     <div className="dot"></div>
                     <div className="dot"></div>
