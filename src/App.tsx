@@ -1168,7 +1168,7 @@ Feel free to ask me anything about Hutech Solutions! You can also click on the s
 
               <button
                 type="submit"
-                disabled={(!hasInputText && !isLoading) || isTransitioning}
+                disabled={isLoading || isTransitioning}
                 className={`chat-send-button ${!hasInputText ? 'voice-mode' : 'send-mode'} ${isLoading ? 'searching' : ''} ${isListening ? 'listening' : ''}`}
               >
                 {isListening ? (
