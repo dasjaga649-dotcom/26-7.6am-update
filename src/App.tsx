@@ -2255,12 +2255,7 @@ const BotMessage: React.FC<{
     <div className="flex items-start justify-center">
       <div className="max-w-3xl w-full">
 
-        {/* Related Content Card Carousel - Show FIRST for all messages */}
-        {response?.related_content && response.related_content.length > 0 && (
-          <RelatedContentCarousel items={response.related_content} />
-        )}
-
-        {/* Main Answer with Fast Typewriter Effect */}
+        {/* Main Answer with Fast Typewriter Effect - Show FIRST */}
         {message.text && (
           <div
             className={`p-4 rounded-xl prose text-gray-800 chat-message-content ${!isWelcomeMessage && !isOldMessage && !skipTypewriter ? 'cursor-pointer' : ''}`}
