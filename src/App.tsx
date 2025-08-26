@@ -891,7 +891,21 @@ Feel free to ask me anything about Hutech Solutions! You can also click on the s
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    sendMessage();
+    if (!hasInputText && !isListening) {
+      // Start voice recognition if no text and not already listening
+      startListening();
+    } else if (hasInputText) {
+      // Send message if there's text
+      sendMessage();
+    }
+  };
+
+  const handleVoiceButtonClick = () => {
+    if (isListening) {
+      stopListening();
+    } else if (!hasInputText) {
+      startListening();
+    }
   };
 
   const clearChat = () => {
