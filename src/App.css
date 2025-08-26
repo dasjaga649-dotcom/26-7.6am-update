@@ -808,6 +808,16 @@
           will-change: transform;
         }
 
+        /* Voice mode styling - same colors as send button */
+        .search-send-button.voice-mode {
+          background: #2563eb;
+          color: white;
+        }
+
+        .search-send-button.voice-mode:hover:not(:disabled) {
+          background: #1d4ed8;
+        }
+
         .search-send-button:hover:not(:disabled) {
           background: #1d4ed8;
           transform: translateY(-50%) translateZ(0) scale(1.1);
