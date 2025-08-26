@@ -2274,6 +2274,11 @@ const BotMessage: React.FC<{
           </div>
         )}
 
+        {/* Related Content Card Carousel - Show after main answer */}
+        {response?.related_content && response.related_content.length > 0 && (
+          <RelatedContentCarousel items={response.related_content} />
+        )}
+
         {/* Additional Content - Show after typewriter completes */}
         {showAdditionalContent && (
           <div className={!isOldMessage && !isWelcomeMessage ? 'additional-content' : ''}>
