@@ -1,4 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
+
+// Add Web Speech API type declarations
+declare global {
+  interface Window {
+    SpeechRecognition: typeof SpeechRecognition;
+    webkitSpeechRecognition: typeof SpeechRecognition;
+  }
+}
 import { marked } from 'marked';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -153,10 +161,19 @@ function App() {
     }
   ]);
   const [inputValue, setInputValue] = useState('');
+
+  // Update hasInputText state when inputValue changes
+  useEffect(() => {
+    setHasInputText(inputValue.trim().length > 0);
+  }, [inputValue]);
   const [isLoading, setIsLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState<'client' | 'chat'>('client');
   const [isSearching, setIsSearching] = useState(false);
+  const [hasInputText, setHasInputText] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [searchInitiated, setSearchInitiated] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -244,6 +261,93 @@ function App() {
       };
     }
   }, [currentPage, isTransitioning, scrollTriggered]);
+
+  // Voice recognition functionality
+  useEffect(() => {
+    // Check if browser supports speech recognition
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      console.warn('Speech recognition not supported in this browser');
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+      setIsListening(true);
+    };
+
+    recognition.onresult = (event) => {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          transcript += event.results[i][0].transcript;
+        }
+      }
+
+      if (transcript.trim()) {
+        setInputValue(transcript.trim());
+
+        // Clear existing timeout
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+        }
+
+        // Set new timeout for 4 seconds of silence
+        timeoutRef.current = setTimeout(() => {
+          stopListening();
+          if (transcript.trim()) {
+            sendMessage(transcript.trim());
+          }
+        }, 4000);
+      }
+    };
+
+    recognition.onerror = (event) => {
+      console.error('Speech recognition error:', event.error);
+      setIsListening(false);
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+
+    recognitionRef.current = recognition;
+
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
+  const startListening = () => {
+    if (recognitionRef.current && !isListening) {
+      setInputValue(''); // Clear any existing text
+      recognitionRef.current.start();
+    }
+  };
+
+  const stopListening = () => {
+    if (recognitionRef.current && isListening) {
+      recognitionRef.current.stop();
+    }
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+  };
 
   // Mock response function to simulate backend API
   const getMockResponse = (query: string): BotResponse => {
@@ -641,7 +745,7 @@ Feel free to ask me anything about Hutech Solutions! You can also click on the s
       category: 'Technology'
     },
     {
-      icon: '����',
+      icon: '������',
       title: 'Contact',
       description: 'Give me your contact details.',
       category: 'Contact'
@@ -787,7 +891,21 @@ Feel free to ask me anything about Hutech Solutions! You can also click on the s
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    sendMessage();
+    if (!hasInputText && !isListening) {
+      // Start voice recognition if no text and not already listening
+      startListening();
+    } else if (hasInputText) {
+      // Send message if there's text
+      sendMessage();
+    }
+  };
+
+  const handleVoiceButtonClick = () => {
+    if (isListening) {
+      stopListening();
+    } else if (!hasInputText) {
+      startListening();
+    }
   };
 
   const clearChat = () => {
@@ -912,8 +1030,8 @@ Feel free to ask me anything about Hutech Solutions! You can also click on the s
                 />
                 <button
                   type="submit"
-                  className="search-send-button"
-                  disabled={(!inputValue.trim() && !isLoading) || isTransitioning}
+                  className={`search-send-button ${!hasInputText ? 'voice-mode' : 'send-mode'} ${isListening ? 'listening' : ''}`}
+                  disabled={isLoading || isTransitioning}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 713.27 20.876L5.999 12zm0 0h7.5" />
@@ -1050,16 +1168,31 @@ Feel free to ask me anything about Hutech Solutions! You can also click on the s
 
               <button
                 type="submit"
-                disabled={isLoading || !inputValue.trim()}
-                className={`chat-send-button ${isLoading ? 'searching' : ''}`}
+                disabled={isLoading || isTransitioning}
+                className={`chat-send-button ${!hasInputText ? 'voice-mode' : 'send-mode'} ${isLoading ? 'searching' : ''} ${isListening ? 'listening' : ''}`}
               >
-                {isLoading ? (
+                {isListening ? (
+                  // Listening animation
+                  <div className="listening-animation">
+                    <div className="listening-dot"></div>
+                    <div className="listening-dot"></div>
+                    <div className="listening-dot"></div>
+                  </div>
+                ) : isLoading ? (
                   <div className="searching-animation">
                     <div className="dot"></div>
                     <div className="dot"></div>
                     <div className="dot"></div>
                   </div>
-                ) : (
+                ) : !hasInputText ? (
+                    // Voice microphone icon
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 19v4" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M8 23h8" />
+                    </svg>
+                  ) : (
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
                   </svg>
@@ -2122,12 +2255,7 @@ const BotMessage: React.FC<{
     <div className="flex items-start justify-center">
       <div className="max-w-3xl w-full">
 
-        {/* Related Content Card Carousel - Show FIRST for all messages */}
-        {response?.related_content && response.related_content.length > 0 && (
-          <RelatedContentCarousel items={response.related_content} />
-        )}
-
-        {/* Main Answer with Fast Typewriter Effect */}
+        {/* Main Answer with Fast Typewriter Effect - Show FIRST */}
         {message.text && (
           <div
             className={`p-4 rounded-xl prose text-gray-800 chat-message-content ${!isWelcomeMessage && !isOldMessage && !skipTypewriter ? 'cursor-pointer' : ''}`}
@@ -2144,6 +2272,11 @@ const BotMessage: React.FC<{
               />
             )}
           </div>
+        )}
+
+        {/* Related Content Card Carousel - Show after main answer */}
+        {response?.related_content && response.related_content.length > 0 && (
+          <RelatedContentCarousel items={response.related_content} />
         )}
 
         {/* Additional Content - Show after typewriter completes */}
