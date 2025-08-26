@@ -905,9 +905,7 @@
           padding: 0.875rem 4rem 0.875rem 1.25rem;
           border: 2px solid rgba(229, 231, 235, 0.7);
           border-radius: 2rem;
-          background: rgba(255, 255, 255, 0.95);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
+          background: #ffffff;
           font-size: 0.875rem;
           color: #1f2937;
           transition: all 0.2s ease;
