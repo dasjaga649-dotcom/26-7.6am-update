@@ -1065,7 +1065,15 @@ Feel free to ask me anything about Hutech Solutions! You can also click on the s
                     <div className="dot"></div>
                     <div className="dot"></div>
                   </div>
-                ) : (
+                ) : !hasInputText ? (
+                    // Voice microphone icon
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 19v4" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M8 23h8" />
+                    </svg>
+                  ) : (
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
                   </svg>
